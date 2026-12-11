@@ -1,19 +1,37 @@
 name: Build Windows EXE
+
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ "main" ]
+  workflow_dispatch: # عشان تقدر تشغله يدوياً لو حبيت
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.tx
-      - run: pyinstaller --noconsole --onefile --name AgeCalculator main.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AgeCalculator-exe
-          path: dist/AgeCalculator.exe
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11' # استخدمنا 3.11 لأنها أكثر استقراراً مع المكتبات
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+    - name: Build with PyInstaller
+      run: pyinstaller --onefile --windowed --name AgeCalculator main.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: AgeCalculator-App
+        path: dist/AgeCalculator.exe
